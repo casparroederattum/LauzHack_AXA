@@ -277,7 +277,9 @@ def job_forecast(job_id: str):
 @app.middleware("http")
 async def no_cache(request: Request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith("/_next/static/"):
+    if request.url.path.startswith("/_next/static/") and response.status_code == 200:
+        # Only a real file may be kept for a year. A 404 (e.g. a file briefly unreadable
+        # while iCloud downloads it) must not be remembered, or the page stays broken.
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     else:
         # Pages are always re-checked, so a rebuild never leaves the browser holding an old
